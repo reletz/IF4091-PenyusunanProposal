@@ -1,10 +1,17 @@
 % !TeX root = ProposalTA.tex
+% Varian build lewat \varian (diisi dari baris perintah, lihat build-varian.sh):
+%   12    -> Bab I-II
+%   123   -> Bab I-III (Bab II boleh berbeda, lihat \ifx\varian\variandua di Bab II)
+%   (kosong/penuh) -> semua bab
+\providecommand{\varian}{penuh}
+\def\variandua{12}
+\def\variantiga{123}
 \documentclass{ta-if} % Template Proposal IF4091 (Reguler Individu), Prodi Teknik Informatika STEI ITB
 
 % ==========================================
 % DATA PROPOSAL (dipakai di halaman judul & lembar pengesahan)
 % ==========================================
-\newcommand{\judulta}{Metrik \textit{Taint-Grounded} untuk Evaluasi XAI pada Deteksi SQLi Java}
+\newcommand{\judulta}{Model XAI dengan GNN untuk SAST dan Evaluasinya dengan basis \textit{Taint-Path}}
 \newcommand{\namamhs}{Naufarrel Zhafif Abhista}
 \newcommand{\nimmhs}{13523149}
 
@@ -35,8 +42,12 @@
 
 \input{Bab I - Pendahuluan.tex}
 \input{Bab II - Kajian-Pustaka.tex}
-\input{Bab III - Analisis-Masalah-dan-Rancangan-Solusi.tex}
-\input{Bab IV - Rencana-Pelaksanaan.tex}
+\ifx\varian\variandua\else
+  \input{Bab III - Analisis-Masalah-dan-Rancangan-Solusi.tex}
+  \ifx\varian\variantiga\else
+    \input{Bab IV - Rencana-Pelaksanaan.tex}
+  \fi
+\fi
 
 % ==========================================
 % DAFTAR PUSTAKA

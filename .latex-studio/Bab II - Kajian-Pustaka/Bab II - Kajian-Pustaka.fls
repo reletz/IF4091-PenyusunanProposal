@@ -1,0 +1,8 @@
+PWD /run/media/reletz/New Volume/ITB/Belajar/IF/Sem 7/IF4091 Penyusunan Proposal/Proposal-TA-IF
+INPUT /usr/share/texmf-dist/web2c/texmf.cnf
+INPUT /var/lib/texmf/web2c/pdftex/pdflatex.fmt
+INPUT Bab II - Kajian-Pustaka.tex
+OUTPUT .latex-studio/Bab II - Kajian-Pustaka/Bab II - Kajian-Pustaka.log
+INPUT /usr/share/texmf-dist/fonts/map/fontname/texfonts.map
+INPUT /usr/share/texmf-dist/fonts/tfm/public/cm/cmti10.tfm
+INPUT /usr/share/texmf-dist/fonts/tfm/public/cm/cmbx10.tfm

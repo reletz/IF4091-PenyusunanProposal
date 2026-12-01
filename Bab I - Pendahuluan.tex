@@ -1,37 +1,117 @@
 \chapter{PENDAHULUAN}
 \label{chap:pendahuluan}
-\begin{petunjuk}
-Bab Pendahuluan secara umum yang dijadikan landasan kerja dan arah kerja penulis tugas akhir, berfungsi mengantar pembaca untuk membaca laporan tugas akhir secara keseluruhan.
-\end{petunjuk}
 
 \section{Latar Belakang}
-\begin{petunjuk}
-Latar Belakang berisi dasar pemikiran, kebutuhan atau alasan yang menjadi ide dari topik tugas akhir. Tujuan utamanya adalah untuk memberikan informasi secukupnya kepada pembaca agar memahami topik yang akan dibahas. Saat menuliskan bagian ini, posisikan anda sebagai pembaca -- apakah anda tertarik untuk terus membaca?
-\end{petunjuk}
+\label{sec:latar-belakang}
+
+Kerentanan pada perangkat lunak terus menjadi ancaman bagi keandalan dan keamanan sistem.
+Salah satu upaya pencegahannya adalah \textit{Static Application Security Testing} (SAST),
+yaitu analisis kode tanpa menjalankan program, yang berperan penting dalam siklus pengembangan perangkat lunak \autocite{li2023}.
+Namun, evaluasi terhadap tujuh alat SAST bebas atau bersumber terbuka menunjukkan bahwa alat-alat tersebut
+hanya mendeteksi 12,7\% kerentanan dunia nyata,
+dan 70,9\% kerentanan tetap tidak terdeteksi walaupun kemampuan semua alat digabungkan \autocite{li2023}.
+Analisis aliran data, salah satu teknik analisis statis yang umum, juga dapat menghasilkan banyak \textit{false positive} \autocite{wu2023}.
+
+Keterbatasan tersebut mendorong penelitian deteksi kerentanan berbasis \textit{deep learning}.
+Model \textit{Graph Neural Network} (GNN) yang bekerja pada graf kode menjadi pendekatan yang menonjol
+karena mampu menangkap struktur semantik kode \autocite{chu2024}.
+Akan tetapi, GNN bersifat \textit{black-box} sehingga keputusannya sulit dijelaskan \autocite{chu2024}.
+Padahal, penjelasan terbukti berguna: pada survei terhadap 99 praktisi perangkat lunak,
+penjelasan dalam bentuk apa pun meningkatkan kemampuan praktisi mengonfirmasi dan memperbaiki kerentanan \autocite{aldebeyan2026}.
+
+Penjelasan (\textit{explanation}) dari model umumnya dinilai dengan beberapa metrik.
+\textit{Fidelity} mengukur seberapa jauh prediksi model berubah ketika bagian yang disorot dihapus atau dipertahankan \autocite{cheng2024}.
+\textit{Sparsity} menghitung jumlah baris kode yang ditandai relevan, karena penjelasan dengan baris yang lebih sedikit diharapkan lebih mudah ditafsirkan \autocite{ganz2023}.
+\textit{Probability of Necessity} (PN) mengukur apakah prediksi berubah ketika subgraf penjelasan dihilangkan \autocite{chu2024}.
+\textit{Detection Alignment} (DA) mengukur kesesuaian antara baris yang paling memengaruhi prediksi dan lokasi kerentanan menurut \textit{ground truth} \autocite{pintore2026}.
+Namun, metrik-metrik ini belum cukup.
+Nilai \textit{fidelity} berfluktuasi antardataset dan antardetektor,
+dan sepuluh pendekatan penjelasan yang diuji menunjukkan ketepatan yang rendah dalam menunjuk baris yang benar-benar rentan \autocite{cheng2024}.
+Pengukuran DA pada tiga model berbasis \textit{transformer} menunjukkan bahwa prediksi secara konsisten dipengaruhi oleh baris yang tidak rentan \autocite{pintore2026}.
+
+Acuan untuk menilai kebenaran penjelasan juga lemah.
+CFExplainer membangun \textit{ground truth} dari baris yang berubah pada \textit{commit} perbaikan di dataset Big-Vul \autocite{chu2024}.
+Acuan ini menunjukkan lokasi perubahan perbaikan, yang belum tentu merupakan jalur penyebab kerentanan.
+\textit{Hunting for Truth} memakai \textit{directed fuzzing} untuk membangun \textit{ground truth} lokal di sekitar wilayah kode yang disorot penjelasan \autocite{ganz2023},
+sehingga acuannya adalah lokasi \textit{crash} yang bergantung pada ditemukannya \textit{crash} tersebut.
+Untuk kerentanan \textit{taint-style}, tersedia acuan lain, yaitu jalur aliran data dari \textit{source} ke \textit{sink} (\textit{taint-path}),
+yang dapat dibaca dari graf \textit{data-dependence} program \autocite{bakereffendi2025}.
+
+Selain itu, \textit{explainer} umumnya dijalankan setelah model selesai dilatih.
+CFExplainer, misalnya, memperbarui topeng sisi graf dengan parameter model yang dijaga tetap \autocite{chu2024}.
+Akibatnya, kualitas penjelasan bergantung pada model yang sudah jadi, dan \textit{explainability} tidak ikut dioptimasi saat \textit{training}.
+Pintore dkk. mengusulkan penggunaan DA sebagai sinyal regularisasi saat \textit{training},
+tetapi hal ini masih menjadi arah penelitian lanjutan \autocite{pintore2026}.
+
+Berdasarkan kondisi tersebut, tugas akhir ini membangun model deteksi kerentanan berbasis GNN
+yang \textit{explainable} sejak \textit{training} dengan performa deteksi setara model tanpa komponen penjelasan.
+Penjelasan yang dihasilkan dinilai terhadap \textit{taint-path}, lalu dibandingkan dengan metrik yang sudah ada,
+yaitu \textit{fidelity}, PN, \textit{sparsity}, dan DA.
 
 \section{Rumusan Masalah}
-\begin{petunjuk}
-Tuliskan rumusan masalah yang menjadi dasar perlunya tugas akhir dibuat. Rumusan masalah yang baik memiliki struktur sebagai berikut:
+\label{sec:rumusan-masalah}
+
+Deteksi kerentanan berbasis GNN dan penjelasannya sudah banyak diteliti,
+tetapi penjelasan umumnya dihasilkan oleh \textit{explainer} yang dijalankan setelah model selesai dilatih.
+Kelemahannya ada pada tiga hal.
+Pertama, \textit{explainability} tidak ikut dioptimasi saat \textit{training}, sehingga kualitas penjelasan bergantung pada model.
+Kedua, acuan untuk menilai kebenaran penjelasan, yaitu baris perbaikan \textit{commit} atau lokasi \textit{crash},
+tidak secara langsung menunjuk jalur penyebab kerentanan.
+Ketiga, metrik yang ada, seperti \textit{fidelity}, tidak cukup untuk menyimpulkan bahwa penjelasan menunjuk baris yang benar.
+
+Tugas akhir ini mengusulkan model deteksi kerentanan berbasis GNN dengan komponen \textit{explainability}
+pada fungsi objektif saat \textit{training}, serta penilaian penjelasan terhadap \textit{taint-path} sebagai \textit{ground truth}.
+Rumusan masalah yang akan dijawab adalah sebagai berikut.
 \begin{enumerate}
-  \item Diawali dengan ringkasan dalam satu atau dua kalimat tentang kondisi/situasi dalam bentuk \textit{problem statement} yang ada sekarang terkait dengan topik utama yang dibahas pada tugas akhir.
-  \item Pokok persoalan dari kondisi/situasi yang ada, dapat dilihat dari kelemahan atau kekurangannya. Bagian ini merupakan inti dari rumusan masalah.
-  \item Elaborasi lebih lanjut yang menekankan hal-hal penting sebagai pokok kajian untuk menyelesaikan persoalan tugas akhir.
-  \item Dapat ditambahkan usulan singkat terkait dengan solusi yang ditawarkan untuk menyelesaikan persoalan tugas akhir.
+  \item Bagaimana membangun model deteksi kerentanan berbasis GNN yang \textit{explainable} sejak \textit{training}, dengan performa deteksi setara model tanpa komponen penjelasan?
+  \item Bagaimana menilai penjelasan yang dihasilkan model terhadap \textit{taint-path} sebagai \textit{ground truth}?
+  \item Bagaimana metrik yang tepat untuk menilai penjelasan, dan bagaimana hasilnya dibandingkan dengan \textit{fidelity}, PN, \textit{sparsity}, dan DA?
 \end{enumerate}
-Penting untuk diperhatikan bahwa persoalan yang dideskripsikan pada subbab ini akan dipertanggungjawabkan di akhir pelaksanaan tugas akhir, apakah terselesaikan atau tidak?
-\end{petunjuk}
 
 \section{Tujuan dan Ukuran Keberhasilan Pencapaian}
-\begin{petunjuk}
-Tuliskan tujuan utama dan/atau tujuan detil yang akan dicapai dalam pelaksanaan tugas akhir. Fokuskan pada hasil akhir yang ingin diperoleh setelah tugas akhir diselesaikan, terkait dengan penyelesaian persoalan pada rumusan masalah. Penting untuk diperhatikan bahwa tujuan yang dideskripsikan pada subbab ini akan dipertanggungjawabkan di akhir pelaksanaan tugas akhir apakah tercapai atau tidak. Tuliskan juga ukuran keberhasilannya.
-\end{petunjuk}
+\label{sec:tujuan}
+
+Tujuan tugas akhir ini beserta ukuran keberhasilannya adalah sebagai berikut.
+\begin{enumerate}
+  \item Membangun model deteksi kerentanan berbasis GNN yang \textit{explainable} sejak \textit{training}.
+        Tujuan ini tercapai jika selisih F1-\textit{score} model usulan terhadap model GNN yang sama tanpa komponen penjelasan
+        tidak lebih dari 1 poin persentase pada data uji yang sama.
+        % TODO: ambang 1 poin persentase adalah usulan awal; konfirmasi ke pembimbing.
+  \item Merumuskan dan mengimplementasikan penilaian penjelasan terhadap \textit{taint-path}.
+        Tujuan ini tercapai jika \textit{taint-path} dapat diekstraksi secara otomatis sebagai \textit{ground truth}
+        dari graf kode pada dataset terpilih, dengan cakupan sampel yang memiliki \textit{taint-path} dilaporkan
+        dan sampel tanpa \textit{taint-path} dicatat beserta alasannya.
+  \item Membandingkan metrik penilaian penjelasan.
+        Tujuan ini tercapai jika kesesuaian penjelasan model usulan terhadap \textit{taint-path}
+        dibandingkan dengan penjelasan \textit{explainer post-hoc} pada model tanpa komponen penjelasan,
+        dan hubungan antara kesesuaian terhadap \textit{taint-path} dengan \textit{fidelity}, PN, \textit{sparsity}, dan DA dilaporkan.
+\end{enumerate}
 
 \section{Batasan Masalah}
-\begin{petunjuk}
-Tuliskan batasan-batasan kajian yang diambil dalam pelaksanaan tugas akhir dan bukan merupakan batasan implementasi solusi. Tuliskan batasan yang dicakup tersebut dalam kalimat positif. Batasan ini dapat dihindari (tidak perlu ada) jika topik/judul tugas akhir dibuat cukup spesifik.
-\end{petunjuk}
+\label{sec:batasan}
+
+Kajian dalam tugas akhir ini dibatasi sebagai berikut.
+\begin{enumerate}
+  \item Kajian mencakup kerentanan \textit{taint-style}, yaitu kerentanan yang muncul dari aliran data dari \textit{source} ke \textit{sink}.
+  \item Kode direpresentasikan sebagai graf yang dibangun oleh Joern, yaitu \textit{Program Dependence Graph} (PDG) dengan simpul berupa \textit{statement}.
+  \item Model deteksi adalah GNN dengan klasifikasi tingkat fungsi (biner: rentan atau tidak rentan).
+  \item \textit{Ground truth} penjelasan adalah \textit{taint-path} yang diekstraksi dari analisis aliran data statis pada graf kode.
+  \item Penjelasan diwujudkan sebagai simpul atau sisi pada graf kode, yang dipetakan ke baris kode untuk evaluasi.
+  \item Penilaian penjelasan memakai metrik kuantitatif, yaitu \textit{fidelity}, PN, \textit{sparsity}, DA, dan kesesuaian terhadap \textit{taint-path}.
+  \item Bahasa pemrograman yang dicakup adalah Java. Dataset utama adalah Juliet Java dari NIST SARD \autocite{nistjuliet},
+        dibatasi pada kelas kerentanan \textit{taint-style}, sedangkan OWASP Benchmark \autocite{owaspbenchmark} dipakai sebagai data uji terpisah.
+        % TODO: tetapkan daftar CWE akhir setelah menelaah isi dataset (mis. CWE-89 dan CWE-78).
+\end{enumerate}
 
 \section{Metodologi}
-\begin{petunjuk}
-Tuliskan semua tahapan yang akan dilalui selama pelaksanaan tugas akhir. Tahapan ini spesifik untuk menyelesaikan persoalan tugas akhir. Tahapan studi literatur tidak perlu dituliskan karena ini adalah pekerjaan yang harus Anda lakukan selama proses pelaksanaan tugas akhir.
-\end{petunjuk}
+\label{sec:metodologi}
+
+Tahapan yang akan dilalui dalam pelaksanaan tugas akhir adalah sebagai berikut.
+\begin{enumerate}
+  \item \textbf{Penentuan lingkup dan dataset.} Menyiapkan dataset Java (Juliet Java dan OWASP Benchmark) dan menetapkan kelas kerentanan \textit{taint-style} yang dicakup.
+  \item \textbf{Konstruksi graf dan \textit{ground truth}.} Membangun graf kode dengan Joern dan mengekstraksi \textit{taint-path} dari \textit{source} ke \textit{sink} sebagai \textit{ground truth} penjelasan.
+  \item \textbf{Pembuatan model \textit{baseline}.} Membangun detektor GNN tanpa komponen penjelasan dan menjalankan \textit{explainer post-hoc} sebagai pembanding.
+  \item \textbf{Perancangan model \textit{explainable}.} Menambahkan komponen \textit{explainability} pada fungsi objektif \textit{training} dan memastikan performa deteksi tidak turun.
+  \item \textbf{Evaluasi.} Menguji performa deteksi dan menilai penjelasan dengan \textit{fidelity}, PN, \textit{sparsity}, DA, serta kesesuaian terhadap \textit{taint-path}.
+  \item \textbf{Analisis dan penulisan.} Menganalisis hasil perbandingan dan menyusun laporan.
+\end{enumerate}

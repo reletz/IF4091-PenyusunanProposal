@@ -1,23 +1,175 @@
 \chapter{ANALISIS MASALAH DAN RANCANGAN SOLUSI}
 \label{chap:analisis-solusi}
-\begin{petunjuk}
-Tujuan utama penulisan bab ini adalah untuk menguraikan masalah dan gambaran solusi penyelesaian masalah tugas akhir spesifik individu anggota tim capstone. Judul bab 3 dapat disesuaikan dengan konteks persoalan, misalnya: Analisis Masalah dan Rancangan Solusi Pembangunan Sistem ABC. Bab ini mencakup antara lain subbab-subbab:
-\end{petunjuk}
+
+Bab ini menguraikan masalah yang dihadapi dan rancangan solusi yang diusulkan untuk menjawab rumusan masalah pada Subbab~\ref{sec:rumusan-masalah}.
+Subbab~\ref{sec:analisis-masalah} menganalisis kondisi saat ini, kondisi yang diharapkan, dan celah di antara keduanya.
+Subbab~\ref{sec:gambaran-solusi} memaparkan pilihan solusi, komponen solusi yang dipilih, dan rencana evaluasinya.
 
 \section{Analisis Masalah}
-\begin{petunjuk}
-Deskripsi dan analisis dikaitkan dengan Rumusan Masalah tugas akhir, misalnya menjelaskan secara detail latar belakang dan masalah atau tantangan yang menjadi dasar perlunya solusi tugas akhir, menunjukkan \textit{gap}/celah antara kondisi saat ini dengan kondisi yang diharapkan, serta dapat juga dijelaskan kaitan antara sistem/aplikasi yang dikembangkan dengan sistem/aplikasi lain yang terkait.
-\end{petunjuk}
+\label{sec:analisis-masalah}
+
+\subsection{Kondisi Saat Ini}
+Deteksi kerentanan berbasis GNN pada graf kode, seperti PDG yang diurai Joern, telah menunjukkan hasil yang menjanjikan \autocite{chu2024}.
+Untuk menjelaskan prediksinya, \textit{explainer} dijalankan setelah model dilatih.
+CFExplainer, misalnya, mencari perturbasi minimal pada graf masukan dengan parameter model yang dijaga tetap \autocite{chu2024}.
+Penjelasan dinilai dengan metrik seperti \textit{fidelity} \autocite{cheng2024}, \textit{sparsity} \autocite{ganz2023}, PN \autocite{chu2024}, dan DA \autocite{pintore2026},
+terhadap acuan berupa baris perbaikan \textit{commit} \autocite{chu2024} atau lokasi \textit{crash} hasil \textit{directed fuzzing} \autocite{ganz2023}.
+
+\subsection{Kondisi yang Diharapkan}
+Pengembang dan analis keamanan memerlukan penjelasan yang menunjuk jalur penyebab kerentanan,
+karena penjelasan terbukti membantu praktisi mengonfirmasi dan memperbaiki kerentanan \autocite{aldebeyan2026}.
+Penjelasan tersebut sebaiknya dihasilkan oleh model yang \textit{explainability}-nya ikut dioptimasi saat \textit{training},
+tanpa mengurangi kemampuan deteksi, dan dinilai terhadap acuan yang menunjuk penyebab kerentanan.
+
+\subsection{Celah}
+\label{sec:celah-analisis}
+Tabel~\ref{tab:celah-solusi} memetakan celah antara kondisi saat ini dan kondisi yang diharapkan ke rumusan masalah dan solusi yang diusulkan.
+
+\begin{table}[htbp]
+  \caption{Celah masalah dan solusi yang diusulkan}
+  \label{tab:celah-solusi}
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{|p{0.9cm}|X|X|X|}
+    \hline
+    \textbf{RM} & \textbf{Kondisi saat ini} & \textbf{Kondisi yang diharapkan} & \textbf{Solusi yang diusulkan} \\
+    \hline
+    1 & \textit{Explainer} dijalankan setelah \textit{training}; DA sebagai regularisasi masih rencana lanjutan \autocite{chu2024,pintore2026} & Model yang \textit{explainability}-nya ikut dioptimasi dengan performa deteksi setara & Komponen penjelasan pada fungsi objektif \textit{training} GNN (Subbab~\ref{sec:model-explainable}) \\
+    \hline
+    2 & Acuan berupa baris perbaikan atau lokasi \textit{crash} \autocite{chu2024,ganz2023} & Acuan yang menunjuk jalur penyebab pada kerentanan aliran data & \textit{Taint-path} dari analisis aliran data pada graf kode (Subbab~\ref{sec:ekstraksi-taint}) \\
+    \hline
+    3 & \textit{Fidelity} saja tidak cukup \autocite{cheng2024}; metrik belum dibandingkan pada acuan yang sama & Perbandingan metrik pada acuan yang sama & Perbandingan kesesuaian terhadap \textit{taint-path} dengan \textit{fidelity}, PN, \textit{sparsity}, DA (Subbab~\ref{sec:rencana-evaluasi}) \\
+    \hline
+  \end{tabularx}
+\end{table}
 
 \section{Gambaran Umum Solusi}
-\begin{petunjuk}
-Analisis solusi dapat terdiri dari pilihan alternatif solusi masalah tugas akhir untuk setiap permasalahan berdasarkan hasil studi literatur atau survei, pemilihan solusi beserta justifikasinya.
+\label{sec:gambaran-solusi}
 
-Deskripsi umum gambaran awal solusi tugas akhir yang dipilih, antara lain dapat mencakup:
+\subsection{Alternatif Solusi dan Pemilihan}
+\label{sec:alternatif}
+Terdapat tiga alternatif untuk memperoleh penjelasan dari detektor GNN.
+\begin{enumerate}
+  \item \textbf{\textit{Explainer post-hoc}.} Detektor GNN dilatih seperti biasa, lalu \textit{explainer} seperti CFExplainer atau GNNExplainer dijalankan pada model yang sudah jadi \autocite{chu2024,cheng2024}.
+        Alternatif ini tidak mengubah \textit{training}, sehingga tidak menjawab rumusan masalah pertama.
+        Ia tetap dipakai sebagai pembanding.
+  \item \textbf{Model \textit{intrinsic} sepenuhnya.} Model dirancang agar dapat ditafsirkan secara inheren.
+        Model jenis ini sering menghadapi \textit{trade-off} antara akurasi dan interpretabilitas \autocite{hajimohammadkhani2023},
+        padahal tujuan tugas akhir ini mensyaratkan performa deteksi setara.
+  \item \textbf{Detektor GNN dengan komponen penjelasan pada fungsi objektif.} Arsitektur detektor GNN dipertahankan,
+        sedangkan fungsi objektif ditambah komponen yang mengoptimasi penjelasan bersama klasifikasi.
+        Alternatif ini dipilih karena menjawab rumusan masalah pertama dan sejalan dengan arahan pembimbing untuk menambah komponen \textit{explainability} pada fungsi objektif tanpa menurunkan performa.
+\end{enumerate}
+
+\subsection{Dataset dan Lingkup}
+\label{sec:dataset}
+Tugas akhir ini mencakup bahasa Java dan kerentanan \textit{taint-style}.
+Dataset yang dipakai adalah sebagai berikut.
+\begin{enumerate}
+  \item \textbf{Juliet Java 1.0 (dataset utama).} Koleksi kasus uji berbahasa Java dari NSA \textit{Center for Assured Software}
+        yang tersedia di NIST SARD, berisi 14.184 kasus uji untuk 106 CWE \autocite{nistjuliet}.
+        Deskripsi kasus uji memuat \textit{source} dan \textit{sink} yang eksplisit, beserta varian yang baik,
+        misalnya \textit{BadSource}, \textit{GoodSource}, \textit{Sinks}, dan \textit{GoodSink} \autocite{nistjuliet}.
+        Informasi ini membantu memverifikasi \textit{taint-path} hasil ekstraksi.
+        Dataset dibatasi pada CWE bertipe \textit{taint-style}, misalnya CWE-89 (\textit{SQL injection}) dan CWE-78 (\textit{OS command injection}).
+        Daftar CWE akhir ditetapkan setelah menelaah isi dataset.
+  \item \textbf{OWASP Benchmark v1.2 (data uji terpisah).} Berisi 2.740 kasus uji berupa \textit{servlet} Java EE yang dipetakan ke CWE,
+        dengan berkas \textit{expected results} yang menyatakan apakah tiap kasus merupakan temuan sebenarnya atau \textit{false positive} \autocite{owaspbenchmark}.
+        Dataset ini dihasilkan terpisah dari Juliet sehingga dapat dipakai untuk menguji generalisasi lintas dataset.
+        Kategori yang relevan, misalnya XSS dan \textit{XPath injection}, dipilih sebagai subset.
+\end{enumerate}
+
+Kedua dataset bersifat sintetis, sehingga ada dua risiko yang ditangani eksplisit.
+Pertama, model dapat mempelajari artefak dataset, bukan penyebab kerentanan.
+Bias dataset semacam ini telah ditemukan pada detektor lain \autocite{aldebeyan2025,pintore2026}.
+Untuk mengurangi risiko ini, pengenal seperti nama fungsi yang membedakan varian \textit{bad} dan \textit{good} dianonimkan,
+dan pembagian data dilakukan per templat kasus uji agar varian aliran data dari templat yang sama tidak tersebar di data latih dan uji.
+Kedua, alat SAST bekerja baik pada \textit{benchmark} sintetis tetapi jauh lebih lemah pada kerentanan dunia nyata \autocite{li2023},
+sehingga hasil pada dataset sintetis tidak otomatis berlaku pada kode nyata.
+Hal ini dicatat sebagai keterbatasan, dan uji kecil pada kerentanan Java dunia nyata dipertimbangkan sebagai pelengkap.
+
+\subsection{Komponen Solusi}
+\label{sec:komponen-solusi}
+Gambar~\ref{fig:alur-solusi} menunjukkan alur solusi yang terdiri atas lima komponen.
+
+\begin{figure}[htbp]
+  \centering
+  \small
+  \setlength{\fboxsep}{5pt}
+  \begin{tabular}{c}
+    \fbox{\parbox{0.8\textwidth}{\centering Kode sumber (fungsi)}} \\[2pt]
+    $\downarrow$ \\[2pt]
+    \fbox{\parbox{0.8\textwidth}{\centering (1) Konstruksi graf kode (Joern, PDG)}} \\[2pt]
+    $\downarrow$ \\[2pt]
+    \fbox{\parbox{0.38\textwidth}{\centering (2) Ekstraksi \textit{taint-path}\\(\textit{ground truth})}}\quad
+    \fbox{\parbox{0.38\textwidth}{\centering (3) Detektor GNN \textit{baseline}\\(tanpa komponen penjelasan)}} \\[2pt]
+    $\downarrow$ \\[2pt]
+    \fbox{\parbox{0.8\textwidth}{\centering (4) Detektor GNN \textit{explainable}\\(klasifikasi $+$ komponen penjelasan pada fungsi objektif)}} \\[2pt]
+    $\downarrow$ \\[2pt]
+    \fbox{\parbox{0.8\textwidth}{\centering (5) Evaluasi: performa deteksi; \textit{fidelity}, PN, \textit{sparsity}, DA, kesesuaian terhadap \textit{taint-path}}} \\
+  \end{tabular}
+  \caption{Alur solusi yang diusulkan (sketsa awal)}
+  \label{fig:alur-solusi}
+\end{figure}
+
+\subsubsection{Konstruksi Graf Kode}
+Setiap fungsi Java diurai dengan Joern menjadi PDG, dengan \textit{statement} sebagai simpul serta dependensi kontrol dan data sebagai sisi \autocite{chu2024}.
+Joern telah dievaluasi untuk analisis aliran data pada program Java \autocite{bakereffendi2025}.
+Fitur simpul diinisialisasi dari \textit{embedding} token, seperti yang dilakukan CFExplainer dengan GraphCodeBERT \autocite{chu2024}.
+
+\subsubsection{Ekstraksi \textit{Taint-Path} sebagai \textit{Ground Truth}}
+\label{sec:ekstraksi-taint}
+Untuk setiap fungsi rentan, \textit{taint-path} diekstraksi dengan mesin aliran data Joern,
+yang dapat menentukan aliran dari \textit{source} ke \textit{sink} yang ditentukan pengguna \autocite{bakereffendi2025}.
+Himpunan simpul pada \textit{taint-path} dipetakan ke baris kode sebagai \textit{ground truth} penjelasan.
+Hasil ekstraksi diperiksa terhadap informasi \textit{source} dan \textit{sink} pada deskripsi kasus uji Juliet.
+Ekstraktor juga dapat diuji lebih dulu pada Securibench Micro, \textit{benchmark} yang dipakai \textcite{bakereffendi2025} untuk Java.
+Sampel yang tidak memiliki \textit{taint-path} dikeluarkan dari evaluasi kesesuaian, dan cakupannya dilaporkan.
+Karena akurasi analisis bergantung pada semantik propagasi \textit{taint} \autocite{bakereffendi2025},
+daftar \textit{source} dan \textit{sink} serta perlakuan terhadap pemanggilan pustaka eksternal ditetapkan eksplisit.
+
+\subsubsection{Detektor GNN \textit{Baseline}}
+Detektor \textit{baseline} mengikuti arsitektur yang lazim pada penelitian terkait:
+GNN beberapa lapisan, \textit{graph pooling}, dan pengklasifikasi MLP \autocite{chu2024}.
+Model ini dilatih hanya dengan fungsi objektif klasifikasi dan menjadi acuan performa deteksi.
+\textit{Explainer post-hoc}, seperti CFExplainer, dijalankan pada model ini sebagai pembanding penjelasan.
+
+\subsubsection{Detektor GNN \textit{Explainable}}
+\label{sec:model-explainable}
+Detektor \textit{explainable} memakai arsitektur GNN yang sama, ditambah \textit{head} yang memberi skor kepentingan $m_v \in [0,1]$ untuk setiap simpul $v$.
+Penjelasan berupa himpunan simpul dengan skor tertinggi yang dipetakan ke baris kode.
+Dengan demikian, penjelasan dihasilkan pada satu \textit{forward pass} tanpa \textit{explainer} terpisah.
+Fungsi objektif yang diusulkan adalah
+\begin{equation}
+  \mathcal{L} = \mathcal{L}_{cls} + \alpha\,\mathcal{L}_{suf} + \beta\,\mathcal{L}_{nec} + \gamma\,\mathcal{L}_{spar},
+\end{equation}
+dengan komponen sebagai berikut.
 \begin{itemize}
-  \item Gambaran awal modul/subsistem/komponen solusi yang akan dikembangkan untuk menyelesaikan masalah sebagai bagian dari solusi tugas akhir, berikut penjelasannya.
-  \item Gambaran awal alur umum algoritma atau langkah-langkah pengembangan solusi tugas akhir dan penjelasannya.
-  \item Penggunaan kakas secara umum yang diperlukan.
+  \item $\mathcal{L}_{cls}$ adalah \textit{loss} klasifikasi pada graf penuh.
+  \item $\mathcal{L}_{suf}$ (\textit{sufficiency}) mendorong subgraf penjelasan saja sudah cukup untuk memprediksi label yang sama.
+  \item $\mathcal{L}_{nec}$ (\textit{necessity}) mendorong prediksi berubah ketika subgraf penjelasan dihilangkan, sejalan dengan gagasan PN \autocite{chu2024}.
+  \item $\mathcal{L}_{spar}$ (\textit{sparsity}) menghukum ukuran penjelasan agar ringkas.
 \end{itemize}
-Untuk memperjelas gambaran solusi, dianjurkan menggunakan gambar diagram sebagai pendukung penjelasan bagian ini.
-\end{petunjuk}
+Bobot $\alpha$, $\beta$, dan $\gamma$ dipilih agar F1 pada data validasi tidak turun dibandingkan \textit{baseline}.
+\textit{Taint-path} tidak dipakai sebagai label \textit{training}.
+Keputusan ini disengaja: jika \textit{taint-path} dipakai untuk melatih sekaligus menilai, evaluasi menjadi sirkular.
+Dengan memperlakukannya sebagai validasi eksternal, kesesuaian terhadap \textit{taint-path} menguji apakah penjelasan yang dioptimasi tanpa label tersebut benar-benar menunjuk jalur penyebab.
+Rancangan komponen $\mathcal{L}_{suf}$, $\mathcal{L}_{nec}$, dan $\mathcal{L}_{spar}$ ini masih sketsa awal dan dapat berubah setelah percobaan awal.
+
+\subsection{Rencana Evaluasi}
+\label{sec:rencana-evaluasi}
+Model dilatih pada Juliet Java dengan pembagian data latih, validasi, dan uji 8:1:1 seperti pada CFExplainer \autocite{chu2024},
+dilakukan per templat kasus uji (Subbab~\ref{sec:dataset}).
+Generalisasi diuji pada OWASP Benchmark yang tidak dipakai saat \textit{training}.
+\begin{enumerate}
+  \item \textbf{Performa deteksi.} \textit{Accuracy}, \textit{precision}, \textit{recall}, dan F1 \autocite{chu2024} model \textit{explainable} dibandingkan dengan model \textit{baseline}.
+  \item \textbf{Kualitas penjelasan.} \textit{Fidelity} \autocite{cheng2024}, PN \autocite{chu2024}, \textit{sparsity} \autocite{ganz2023}, dan DA \autocite{pintore2026} dihitung untuk penjelasan model \textit{explainable}
+        dan untuk penjelasan \textit{explainer post-hoc} pada model \textit{baseline} (CFExplainer dan sedikitnya satu \textit{explainer} lain).
+  \item \textbf{Kesesuaian terhadap \textit{taint-path}.} \textit{Precision}, \textit{recall}, dan F1 antara baris penjelasan dan baris pada \textit{taint-path}.
+  \item \textbf{Hubungan antarmetrik.} Korelasi antara kesesuaian terhadap \textit{taint-path} dan keempat metrik lain dilaporkan untuk menjawab rumusan masalah ketiga.
+  \item \textbf{Ablasi.} Pengaruh tiap komponen $\mathcal{L}_{suf}$, $\mathcal{L}_{nec}$, dan $\mathcal{L}_{spar}$ terhadap performa deteksi dan kualitas penjelasan.
+\end{enumerate}
+
+\subsection{Kakas}
+Rencana kakas meliputi Joern untuk pembentukan graf dan analisis aliran data \autocite{bakereffendi2025},
+serta Python dengan pustaka \textit{deep learning} dan GNN untuk implementasi model.
