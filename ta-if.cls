@@ -48,14 +48,11 @@
 % pola pemenggalan Indonesia salah memotong "subbab" menjadi "su-bbab"
 \hyphenation{sub-bab sub-sub-bab}
 
-% --- Bibliography: BibTeX + apacite (gaya APA), tanpa biber ---
-\RequirePackage{apacite}
-\bibliographystyle{apacite}
-% terjemahan istilah (dan, hal., Dalam, ...) ada di indonesian.apc
-
-% --- perintah sitasi: \autocite = (Penulis, Tahun); \textcite = Penulis (Tahun) ---
-\newcommand{\autocite}[1]{\cite{#1}}
-\newcommand{\textcite}[1]{\citeA{#1}}
+% --- Bibliography: biblatex + biber, gaya APA 7 ---
+% indonesian-apa.lbx (di folder proyek) wajib ada: tanpanya biblatex-apa error saat babel indonesian aktif
+\RequirePackage{csquotes}
+\usepackage[style=apa,backend=biber,maxcitenames=2,maxbibnames=20,url=true,doi=true,sorting=nyt]{biblatex}
+% \autocite = (Penulis, Tahun); \textcite = Penulis (Tahun) sudah tersedia di biblatex
 
 % --- hyperlinks setup ---
 \hypersetup{

@@ -1,0 +1,45 @@
+\babel@toc {indonesian}{}\relax 
+\contentsline {chapter}{\numberline {I}PENDAHULUAN}{1}{chapter.5}%
+\contentsline {section}{\numberline {I.1}Latar Belakang}{1}{section.6}%
+\contentsline {section}{\numberline {I.2}Rumusan Masalah}{1}{section.7}%
+\contentsline {section}{\numberline {I.3}Tujuan dan Ukuran Keberhasilan Pencapaian}{1}{section.11}%
+\contentsline {section}{\numberline {I.4}Batasan Masalah}{1}{section.12}%
+\contentsline {section}{\numberline {I.5}Metodologi}{1}{section.13}%
+\contentsline {chapter}{\numberline {II}KAJIAN PUSTAKA}{2}{chapter.14}%
+\contentsline {section}{\numberline {II.1}Analisis Kerentanan Perangkat Lunak dan \textit {Taint Analysis}}{2}{section.15}%
+\contentsline {subsection}{\numberline {II.1.1}Pemeriksaan Kode Secara Statis dan \textit {Taint Analysis}}{2}{subsection.16}%
+\contentsline {subsection}{\numberline {II.1.2}Kerentanan Aliran Data (\textit {Taint-Style Vulnerabilities})}{2}{subsection.17}%
+\contentsline {subsection}{\numberline {II.1.3}Representasi Kode Sebagai Graf}{3}{subsection.22}%
+\contentsline {section}{\numberline {II.2}Deteksi Kerentanan Berbasis \textit {Deep Learning} dan GNN}{3}{section.23}%
+\contentsline {section}{\numberline {II.3}\textit {Explainable AI} Berbasis Graf}{3}{section.24}%
+\contentsline {subsection}{\numberline {II.3.1}Konsep Dasar XAI}{3}{subsection.25}%
+\contentsline {subsection}{\numberline {II.3.2}\textit {Explainer} untuk GNN}{4}{subsection.29}%
+\contentsline {section}{\numberline {II.4}Evaluasi \textit {Explanation} XAI}{4}{section.30}%
+\contentsline {subsection}{\numberline {II.4.1}\textit {Ground Truth} untuk \textit {Explanation} pada Kode}{4}{subsection.31}%
+\contentsline {subsection}{\numberline {II.4.2}Metrik Evaluasi \textit {Explanation}}{4}{subsection.32}%
+\contentsline {section}{\numberline {II.5}Penelitian Terkait}{6}{section.41}%
+\contentsline {subsection}{\numberline {II.5.1}\textit {Explainer} untuk GNN pada Deteksi Kerentanan}{6}{subsection.42}%
+\contentsline {subsubsection}{\numberline {II.5.1.1}\textit {Counterfactual Explainer} (CFExplainer)}{6}{subsubsection.43}%
+\contentsline {subsubsection}{\numberline {II.5.1.2}\textit {Contrastive Learning and Dual-View Causal Inference} (Coca)}{7}{subsubsection.47}%
+\contentsline {subsection}{\numberline {II.5.2}Evaluasi \textit {Explanation} pada Deteksi Kerentanan}{8}{subsection.48}%
+\contentsline {subsubsection}{\numberline {II.5.2.1}\textit {Beyond Fidelity}}{8}{subsubsection.49}%
+\contentsline {subsubsection}{\numberline {II.5.2.2}\textit {Detection Alignment}}{9}{subsubsection.50}%
+\contentsline {section}{\numberline {II.6}Celah Penelitian}{9}{section.51}%
+\contentsline {chapter}{\numberline {III}ANALISIS MASALAH DAN RANCANGAN SOLUSI}{11}{chapter.53}%
+\contentsline {section}{\numberline {III.1}Analisis Masalah}{11}{section.54}%
+\contentsline {subsection}{\numberline {III.1.1}Kondisi Saat Ini}{11}{subsection.55}%
+\contentsline {subsection}{\numberline {III.1.2}Kondisi yang Diharapkan}{11}{subsection.56}%
+\contentsline {subsection}{\numberline {III.1.3}Celah}{11}{subsection.57}%
+\contentsline {section}{\numberline {III.2}Gambaran Umum Solusi}{11}{section.58}%
+\contentsline {subsection}{\numberline {III.2.1}Alternatif Solusi dan Pemilihan}{11}{subsection.59}%
+\contentsline {subsection}{\numberline {III.2.2}Dataset dan Lingkup}{11}{subsection.60}%
+\contentsline {subsection}{\numberline {III.2.3}Komponen Solusi}{11}{subsection.61}%
+\contentsline {subsubsection}{\numberline {III.2.3.1}Konstruksi Graf Kode}{11}{subsubsection.62}%
+\contentsline {subsubsection}{\numberline {III.2.3.2}Ekstraksi \textit {Taint-Path} sebagai \textit {Ground Truth}}{11}{subsubsection.63}%
+\contentsline {subsubsection}{\numberline {III.2.3.3}Detektor GNN \textit {Baseline}}{11}{subsubsection.64}%
+\contentsline {subsubsection}{\numberline {III.2.3.4}Detektor GNN \textit {Explainable}}{11}{subsubsection.65}%
+\contentsline {subsection}{\numberline {III.2.4}Rencana Evaluasi}{11}{subsection.66}%
+\contentsline {subsection}{\numberline {III.2.5}Kakas}{11}{subsection.67}%
+\contentsline {chapter}{\numberline {IV}RENCANA PELAKSANAAN}{12}{chapter.68}%
+\contentsline {section}{\numberline {IV.1}Jadwal}{12}{section.69}%
+\contentsline {section}{\numberline {IV.2}Risiko}{12}{section.70}%

@@ -7,7 +7,7 @@
 \subsection{Pemeriksaan Kode Secara Statis dan \textit{Taint Analysis}}
 \label{sec:taint-perangkat}
 
-Pemeriksaan kode secara statis (\textit{Static Application Security Testing}), selanjutnya disebut sebagai SAST, adalah metode pengujian aplikasi menggunakan alat otomatis untuk menganalisis \textit{source code} tanpa menjalankan perangkat lunak tersebut \autocite{harzevili2023}. Beberapa teknik yang termasuk ke dalam SAST, antara lain: \textit{data flow analysis}, \textit{control flow analysis}, dan \textit{pattern matching}  \autocite{harzevili2023}. Metode SAST umum digunakan karena biaya penggunaannya yang murah, operasi yang cepat, dan kemampuan deteksinya yang kuat tanpa harus menjalankan kode \autocite{li2023}.
+Analisis kode secara statis adalah teknik deteksi kerentanan yang menggunakan alat otomatis untuk menganalisis \textit{source code} atau biner terkompilasi tanpa menjalankan perangkat lunak tersebut \autocite{harzevili2023}. Dalam pengujian keamanan aplikasi, pendekatan ini dikenal sebagai \textit{Static Application Security Testing} (SAST) \autocite{li2023}. Beberapa teknik yang termasuk ke dalam SAST, antara lain: \textit{data flow analysis}, \textit{control flow analysis}, dan \textit{pattern matching}  \autocite{harzevili2023}. Metode SAST umum digunakan karena biaya penggunaannya yang murah, operasi yang cepat, dan kemampuan deteksinya yang kuat tanpa harus menjalankan kode \autocite{li2023}.
 
 Salah satu teknik yang populer dalam implementasi SAST adalah \textit{taint analysis}, yakni teknik melacak aliran data dari suatu sumber (\textit{source}) ke operasi sensitif (\textit{sink}) \autocite{chow2023}. Dalam hal
 ini, \textit{source} merupakan titik masuk data yang dilacak, sedangkan \textit{sink} merupakan operasi yang tidak boleh menerima data tersebut menurut aturan (\textit{policy}) yang ditetapkan \autocite{chow2023}. Aturan disini berisi pasangan \textit{source} dan \textit{sink} yang tidak boleh dihubungkan oleh aliran data \autocite{chow2023}.
@@ -45,18 +45,16 @@ Struktur kode secara semantik dapat direpresentasikan dengan \textit{semantic co
 Metode deteksi kerentanan yang digunakan pada kakas umumnya terbagi ke dua kategori. Kategori pertama adalah metode berbasis aturan (\textit{rule-based method}), yakni menggunakan himpunan aturan dalam menangkap \textit{behaviour} yang tidak diinginkan \autocite{zhang2024}. 
 Kategori kedua adalah metode berbasis pembelajaran (\textit{learning-based method}), yang melatih model pada kumpulan kode abnormal sebagai sampel latih \autocite{zhang2024}. Sejumlah studi menunjukkan bahwa metode kedua lebih unggul dalam mendeteksi kerentanan, terutama dengan adanya perkembangan pada teknik \textit{Deep Learning} \autocite{zhang2024}.
 
-Banyak pendekatan metode kedua yang memodelkan kode sebagai urutan token, misalnya dengan menggunakan \textit{recurrent neural network} (RNN) dan variannya \autocite{zhang2024}. Namun, cara ini menghilangkan hubungan dependensi aliran kontrol dan aliran data, 
-sehingga kurang cocok digunakan untuk analisis kode \autocite{zhang2024}. 
-Alternatif lainnya pada metode kedua adalah dengan menggunakan \textit{graph neural network} (GNN). 
+Banyak pendekatan metode kedua yang memodelkan kode sebagai urutan token, misalnya dengan menggunakan \textit{recurrent neural network} (RNN) dan variannya \autocite{zhang2024}. Namun, cara ini mengubah kode menjadi sebuah \textit{sequence}, sehingga kurang cocok digunakan untuk analisis kode yang membutuhkan informasi aliran data dan dependensi kontrol \autocite{zhang2024}. 
 
-Saat ini, GNN menjadi salah satu pendekatan yang menonjol untuk deteksi kerentanan karena kemampuannya untuk menangkap struktur semantik kode sumber \autocite{chu2024}. Hal ini memastikan hubungan dependensi aliran kontrol dan aliran data tetap terjaga.
+Alternatif lainnya pada metode kedua adalah dengan menggunakan \textit{graph neural network} (GNN). Saat ini, GNN menjadi salah satu pendekatan yang menonjol untuk deteksi kerentanan karena kemampuannya untuk menangkap struktur semantik kode sumber, seperti \textit{syntax trees, control flows}, dan \textit{data flows} \autocite{chu2024}. 
 
 \section{\textit{Explainable AI} Berbasis Graf}
 \label{sec:xai}
 
 \subsection{Konsep Dasar XAI}
 \label{sec:konsep-xai}
-\textit{Explainable Atrificial Intelligence}, selanjutnya disebut sebagai XAI, adalah area riset dengan tujuan menciptakan model yang mampu memberikan penjelasan dalam setiap pengambilan aksi dan keputusannya \autocite{rjoub2023}. Dengan pendekatan XAI, diharapkan pengguna mampu memahami, memercayai, dan mengatur sistem AI secara efektif \autocite{rjoub2023}. Secara spesifik, XAI memungkinkan penggunanya untuk
+\textit{Explainable Artificial Intelligence}, selanjutnya disebut sebagai XAI, adalah area riset dengan tujuan menciptakan model yang mampu memberikan penjelasan dalam setiap pengambilan aksi dan keputusannya \autocite{rjoub2023}. Dengan pendekatan XAI, diharapkan pengguna mampu memahami, memercayai, dan mengatur sistem AI secara efektif \autocite{rjoub2023}. Secara spesifik, XAI memungkinkan penggunanya untuk
 \autocite{rjoub2023}:
 \begin{enumerate}
     \item menjustifikasi keputusan model secara rasional serta mendeteksi kesalahannya, sehingga keandalan dan keamanan model dapat ditingkatkan, terutama pada masa uji coba,
@@ -78,6 +76,8 @@ Hasilnya dinamakan \textit{factual explanation} yang berupa subgraf dari graf ko
 
 Alternatif dari paradigma ini adalah dengan mencari perubahan minimal dari kode awal yang dapat mengubah prediksi. Paradigma ini dinamakan \textit{counterfactual reasoning}, yang memungkinkan eksplorasi pada kode sejenis (secara hipotetis) dengan struktur alternatif \autocite{chu2024}. Tujuannya adalah untuk mengidentifikasi potensi perubahan kode yang mampu memperbaiki kerentanan, sehingga tersedia \textit{counterfactual explanation} terkait akar masalah dan faktor yang berkontribusi terhadap kerentanan tersebut \autocite{chu2024}.
 
+Kedua paradigma ini tidak harus dipilih salah satu. \textit{Explainer} dapat pula mengintegrasikan \textit{factual reasoning} dan \textit{counterfactual reasoning} dalam satu kerangka (\textit{dual-view}) untuk menyeimbangkan keringkasan dan keefektifan \textit{explanation} \autocite{cao2024}.
+
 \section{Evaluasi \textit{Explanation} XAI}
 \label{sec:evaluasi-xai}
 
@@ -93,14 +93,12 @@ dilaporkan pada program \autocite{ganz2023}. Bentuk lainnya adalah menggunakan b
 dihapus atau diubah pada \textit{commit} perbaikan kerentanan
 \autocite{chu2024}.
 
-Pada kerentanan aliran data (Subbab~\ref{sec:taint-style-vuln}), lokasi
-kerentanan dapat dinyatakan sebagai \textit{taint-path}, yakni jalur
-aliran data dari \textit{source} ke \textit{sink} \autocite{li2023}.
+Pada kerentanan aliran data (Subbab~\ref{sec:taint-style-vuln}), kerentanan terjadi karena adanya aliran data dari \textit{source} ke \textit{sink} tanpa sanitasi \autocite{yamaguchi2015}. Dengan demikian, lokasi kerentanan dapat dinyatakan sebagai \textit{taint-path}, yakni jalur aliran data tersebut.
 
 \subsection{Metrik Evaluasi \textit{Explanation}}
 \label{sec:metrik-eval}
 
-Ganz dkk. membedakan dua jenis kriteria untuk menilai \textit{explanation}, yakni intrinsik dan ekstrinsik \autocite{ganz2023}.
+\textcite{ganz2023} membedakan dua jenis kriteria untuk menilai \textit{explanation}, yakni intrinsik dan ekstrinsik.
 
 Metrik intrinsik adalah metrik yang menilai hubungan antara model dengan \textit{explanation}, tanpa melibatkan pengetahuan atas tugas yang sedang dikerjakan. Menurut Ganz dkk., metrik yang termasuk ke dalam kategori ini, antara lain:
 \begin{enumerate}
@@ -108,34 +106,126 @@ Metrik intrinsik adalah metrik yang menilai hubungan antara model dengan \textit
 pada \textit{explanation}, dengan asumsi bahwa semakin sedikit baris
 relevan, semakin mudah \textit{explanation} ditafsirkan manusia
 \autocite{ganz2023}.
-    \item \textit{Descriptive accuracy}, yakni penurunan performa model
+    \item \textit{Descriptive accuracy} (DAcc), yakni penurunan performa model
 setelah fitur yang paling relevan pada \textit{explanation} dibuang
-dari masukan \autocite{ganz2023}. % Untuk mempermudah penulisan, \textit{descriptive accuracy} disingkat menjadi DAcc.
+dari masukan \autocite{ganz2023}.
 \end{enumerate}
 
-Sementara itu, Chu dkk. menggunakan metrik PN (\textit{Probability of Necessity}) dalam menyusun
-\textit{counterfactual explainer}. PN menyatakan proporsi \textit{explanation} yang diperlukan untuk memengaruhi prediksi model, yakni prediksi berubah ketika subgraf \textit{explanation} dihapus dari graf kode asli \autocite{chu2024}. Karena menilai \textit{explanation}
-hanya melalui perubahan prediksi model, PN dapat digolongkan sebagai
-metrik intrinsik menurut pembedaan Ganz dkk.
+Sementara itu, \textcite{chu2024} menggunakan metrik PN (\textit{Probability of Necessity}) dalam mengevaluasi
+\textit{counterfactual explainer}. PN menyatakan proporsi \textit{explanation} yang diperlukan untuk memengaruhi prediksi model, yakni prediksi berubah ketika subgraf \textit{explanation} dihapus dari graf kode asli \autocite{chu2024}. PN dihitung sebagai rata-rata indikator perubahan prediksi pada $M$ potongan kode:
+\begin{equation}
+PN = \frac{1}{M}\sum_{k=1}^{M} pn_k, \qquad
+pn_k = \begin{cases} 1, & \hat{Y}'_k \neq \hat{Y}_k \\ 0, & \text{lainnya} \end{cases}
+\end{equation}
+dengan $\hat{Y}_k$ adalah prediksi model pada potongan kode $C_k$, dan $\hat{Y}'_k = \arg\max_{c \in \{0,1\}} P(c \mid G_k - G_k^S)$ adalah prediksi ketika subgraf \textit{explanation} $G_k^S$ dihapus dari graf $G_k$. Karena menilai \textit{explanation} hanya melalui perubahan prediksi model, PN dapat digolongkan sebagai metrik intrinsik menurut pembedaan Ganz dkk.
 
-Metrik \textit{fidelity} juga dapat digolongkan sebagai metrik intrinsik
-menurut pembedaan tersebut. \textit{Fidelity} mengukur seberapa baik
-suatu metode interpretasi menangkap fitur penting yang diidentifikasi
-oleh model \autocite{cheng2024}.
+Metrik lain yang dapat digolongkan sebagai metrik intrinsik adalah \textit{fidelity}, yang mengukur seberapa baik suatu metode interpretasi menangkap fitur penting yang diidentifikasi oleh model \autocite{cheng2024}. Untuk detektor berbasis graf, \textit{explanation} berupa himpunan simpul penting dan \textit{fidelity} dihitung dalam dua varian \autocite{cheng2024}:
+\begin{align}
+\textit{Fidelity}^{+}(g,f) &= \frac{1}{T}\sum_{i=1}^{T}\left[f(g_i) - f\left(g_i^{\,1-m_i}\right)\right] \\
+\textit{Fidelity}^{-}(g,f) &= \frac{1}{T}\sum_{i=1}^{T}\left[1 - \left(f(g_i) - f\left(g_i^{\,m_i}\right)\right)\right]
+\end{align}
+dengan $T$ adalah jumlah sampel, $g_i$ adalah graf masukan ke-$i$, $m_i$ adalah peta penting biner (bernilai 1 untuk simpul kritis), dan $f(\cdot)$ adalah probabilitas sampel diklasifikasikan rentan. $g_i^{\,1-m_i}$ adalah graf dengan fitur simpul penting di-\textit{mask}, sedangkan $g_i^{\,m_i}$ adalah graf yang hanya mempertahankan fitur penting \autocite{cheng2024}.
 
-Jenis metrik lain yang didefinisikan oleh Ganz dkk. adalah metrik ekstrinsik.
+Jenis metrik lainnya adalah metrik ekstrinsik, yakni metrik yang menilai \textit{explanation} terhadap \textit{ground truth}, sehingga memerlukan pengetahuan eksternal tentang kode rentan \autocite{ganz2023}. Pada CFExplainer, \textit{explanation} dinilai terhadap \textit{statement} yang dihapus atau diubah pada \textit{commit} perbaikan, dengan \textit{accuracy}, \textit{precision}, \textit{recall}, dan F1 \autocite{chu2024}. \textit{Accuracy} dihitung sebagai persentase \textit{explanation} yang mencakup seluruh \textit{statement} yang dihapus atau diubah. \textit{Precision} dan \textit{recall} dihitung per potongan kode dengan membandingkan vektor \textit{explanation} $\delta$ dengan vektor \textit{ground truth} $s$ yang berisi $r$ \textit{statement}:
+\begin{equation}
+\textit{Precision} = \frac{\sum_{i=1}^{r} s_i \cdot \delta_i}{\sum_{i=1}^{r} \delta_i}, \qquad
+\textit{Recall} = \frac{\sum_{i=1}^{r} s_i \cdot \delta_i}{\sum_{i=1}^{r} s_i}, \qquad
+F_1 = \frac{2 \cdot \textit{Precision} \cdot \textit{Recall}}{\textit{Precision} + \textit{Recall}}
+\end{equation}
 
-%
-% line-level localization
-% DA
-% classical metrics per statement
-%
+Metrik ekstrinsik lain adalah \textit{line coverage} (LC), yang mengukur korelasi antara \textit{explanation} dan \textit{statement} rentan \autocite{cheng2024}:
+\begin{equation}
+\textit{LC} = \frac{|s^{e} \cap s^{v}|}{|s^{v}|}
+\end{equation}
+dengan $s^{e}$ adalah himpunan simpul atau token penting yang dipilih oleh \textit{explainer} dan $s^{v}$ adalah himpunan simpul atau token yang ada dalam \textit{statement} kerentanan berlabel.  Cheng dkk. mengkategorikan LC ke dua jenis, yakni \textit{Vulnerability-Triggering Code Line Coverage} (TLC) dan \textit{Vulnerability-Fixing Code Line Coverage} (FLC). TLC menggunakan $s^{v}$ berupa \textit{statement} pemicu, sedangkan FLC menggunakan $s^{v}$ berupa \textit{statement} yang diubah pada versi perbaikan \autocite{cheng2024}.
 
-\section{Penelitian Terkait dan Celah Penelitian}
+Terakhir, \textit{Detection Alignment} (DA) membandingkan relevansi setiap baris kode dengan \textit{ground truth} baris rentan menggunakan indeks Jaccard pada himpunan fuzzy \autocite{pintore2025}:
+\begin{equation}
+\textit{DA} = \frac{\sum_{l} \min\left(\mu_R(l), \mu_{G'}(l)\right)}{\sum_{l} \max\left(\mu_R(l), \mu_{G'}(l)\right)}
+\end{equation}
+dengan $R$ adalah himpunan \textit{fuzzy} skor relevansi baris dan $G'$ adalah himpunan \textit{fuzzy} yang diturunkan dari himpunan baris rentan menurut \textit{ground truth}. $\mu_R(l)$ adalah skor relevansi baris $l$, sedangkan $\mu_{G'}(l)$ bernilai 1 jika baris $l$ rentan menurut \textit{ground truth} dan 0 jika tidak. DA hanya dihitung pada sampel yang diprediksi rentan, dan bernilai 0 untuk sampel rentan yang diprediksi aman \autocite{pintore2025}.
+
+\section{Penelitian Terkait}
 \label{sec:penelitian-terkait}
 
-\subsection{XAI untuk Deteksi Kerentanan Kode}
-\label{sec:xai-vuln}
+\subsection{\textit{Explainer} untuk GNN pada Deteksi Kerentanan}
+\label{sec:explainer-vuln}
 
-\subsection{Celah Penelitian}
+Salah satu contoh paradigma \textit{explainer} untuk model GNN adalah \textit{factual} dan \textit{counterfactual} (Subbab~\ref{sec:explainer-posthoc}). Subbab ini membahas dua studi yang memanfaatkan \textit{counterfactual reasoning}, yakni CFExplainer \autocite{chu2024} dan Coca \autocite{cao2024}.
+
+\subsubsection{\textit{Counterfactual Explainer} (CFExplainer)}
+
+\textcite{chu2024} berargumen bahwa \textit{factual reasoning} belum cukup meyakinkan. Salah satu alasannya, \textit{developer} masih belum yakin akan pengaruh aktual potongan kode pada subgraf tersebut terhadap hasil deteksi \autocite{chu2024}. Untuk itu, mereka mengusulkan \textit{what-if analysis} yang mengeksplorasi kode hipotetis dengan struktur alternatif \autocite{chu2024}. Terinspirasi dari \textit{counterfactual reasoning}, mereka mengajukan CFExplainer \autocite{chu2024}.
+
+CFExplainer terdiri dari beberapa komponen \autocite{chu2024}:
+\begin{enumerate}
+    \item Perturbasi Graf Kode;
+    \item \textit{Counterfactual Reasoning Framework}; dan
+    \item Pembuatan \textit{Counterfactual Explanation}.
+\end{enumerate}
+Perturbasi direpresentasikan sebagai \textit{edge mask} pada PDG \autocite{chu2024}. \textit{Edge mask} ini kemudian dioptimasi oleh \textit{framework} agar tercipta perturbasi minimum yang membalik prediksi model dari rentan menjadi tidak rentan \autocite{chu2024}. Sebanyak $K_M$ sisi dengan nilai \textit{mask} terendah dihapus, dan subgraf hasil pengurangan tersebut menjadi \textit{counterfactual explanation} \autocite{chu2024}.
+
+\textit{Dataset} yang digunakan oleh \textcite{chu2024} pada eksperimen ini adalah Big-Vul, yakni sebuah \textit{dataset} yang berisi kode-kode rentan dari 348 proyek \textit{open-source} berbahasa C dan C++, dari 2002 hingga 2019. \textit{Dataset} ini dipilih karena banyak dipakai pada studi sebelumnya \autocite{chu2024}. \textit{Dataset} ini juga menyediakan perubahan kode secara detail di level \textit{statement}, memungkinkan mereka membangun \textit{ground truth} secara kuantitatif, yakni \textit{statement} yang dihapus atau diubah pada \textit{commit} perbaikan \autocite{chu2024}. Data tersebut kemudian dibersihkan dengan cara membuang baris komentar, mengabaikan perubahan kosmetik, dan mengeluarkan potongan kode yang terpotong atau tidak dapat diurai \autocite{chu2024}. Sampel non-rentan lalu diambil secara acak (\textit{random undersampling}) agar data menjadi seimbang \autocite{chu2024}. Setiap potongan kode kemudian diurai menjadi PDG menggunakan Joern sebagai masukan model deteksi, dan data dibagi secara acak menjadi data latih, validasi, dan uji dengan rasio 8:1:1 \autocite{chu2024}. \textit{Explainer} hanya menghasilkan penjelasan untuk prediksi model pada data uji \autocite{chu2024}.
+
+\textcite{chu2024} mengimplementasikan ulang empat model deteksi kerentanan dengan inti GNN yang berbeda, yakni GCN, GGNN, GIN, dan GraphConv. Keempat model memperoleh akurasi di atas 70\%, presisi di atas 55\%, \textit{recall} di atas 40\%, dan F1 di atas 50\% \autocite{chu2024}. Di antara keempatnya, GCN unggul pada presisi, sedangkan GIN unggul pada akurasi, \textit{recall}, dan F1, dengan performa yang secara umum serupa, yakni presisi tinggi dan \textit{recall} yang relatif rendah \autocite{chu2024}. Pada evaluasi terhadap \textit{ground truth} tersebut, CFExplainer mengungguli enam \textit{explainer} berbasis \textit{factual reasoning} sebagai \textit{baseline} pada sebagian besar skenario, dan juga unggul pada evaluasi berbasis model (PN) \autocite{chu2024}. 
+
+\textcite{chu2024} mengakui dua keterbatasan pada CFExplainer. Pertama, efektivitasnya sangat dipengaruhi oleh performa model deteksi, karena \textit{explainer} memperturbasi graf kode dan memerlukan model deteksi yang andal untuk menentukan apakah graf hasil perturbasi masih rentan. Kedua, \textit{explainer} saat ini berbasis prinsip teori graf dan belum mempertimbangkan ciri khas kerentanan, sehingga mereka berencana merancang algoritma perturbasi yang disesuaikan dengan kerentanan pada graf kode.
+
+\subsubsection{\textit{Contrastive Learning and Dual-View Causal Inference} (Coca)}
+
+\textcite{cao2024} berargumen bahwa \textit{explainer} berbasis perturbasi mengasumsikan model deteksi cukup tahan terhadap perubahan, padahal perubahan sederhana pada kode (misalnya penggantian nama variabel) dapat dengan mudah mengubah prediksi model, sehingga penjelasan yang dihasilkan berpotensi berupa korelasi semu \autocite{cao2024}. Selain itu, \textit{explainer} yang berbasis \textit{factual reasoning} cenderung menghasilkan penjelasan yang kurang ringkas karena memuat banyak \textit{statement} tidak rentan yang tetap relevan bagi prediksi model \autocite{cao2024}. 
+
+Untuk mengatasi kedua masalah tersebut, mereka mengusulkan Coca, yakni \textit{framework} yang terdiri dari dua bagian, \textit{Trainer} dan \textit{Explainer} \autocite{cao2024}. \textit{Trainer} melatih model deteksi yang lebih tahan terhadap perturbasi melalui \textit{contrastive learning} dengan data hasil transformasi kode yang mempertahankan semantik \autocite{cao2024}. \textit{Explainer} bersifat \textit{post-hoc} dan tidak bergantung pada model deteksi tertentu (\textit{model-agnostic}), serta mengintegrasikan \textit{factual reasoning} dan \textit{counterfactual reasoning} untuk memperoleh \textit{statement} yang paling menentukan prediksi \autocite{cao2024}.
+
+\textcite{cao2024} memasang Coca pada tiga model deteksi berbasis GNN, yakni Devign, ReVeal, dan DeepWuKong \autocite{cao2024}. Untuk evaluasi deteksi, mereka menggabungkan lima \textit{dataset} (Devign, ReVeal, Big-Vul, CrossVul, dan CVEFixes) dan hanya mempertahankan sampel berbahasa C/C++, sehingga terkumpul 335.671 fungsi dengan 8,89\% di antaranya rentan \autocite{cao2024}. Evaluasi \textit{explanation} dilakukan terpisah pada \textit{dataset} D2A, menggunakan 10.000 sampel rentan yang berhasil dideteksi dengan benar \autocite{cao2024}. 
+
+\textit{Ground truth} yang dipakai \textcite{cao2024} adalah \textit{vulnerability-contexts}, yakni \textit{statement} pada jalur pemicu kerentanan (\textit{vulnerability-triggering path}) yang menurut mereka lebih andal daripada \textit{ground truth} berbasis \textit{diff} \autocite{cao2024}. Kualitas \textit{explanation} diukur dengan \textit{Mean Statement Precision} (MSP), \textit{Mean Statement Recall} (MSR), dan \textit{Mean Intersection over Union} (MIoU) \autocite{cao2024}. 
+
+Hasilnya, \textit{Explainer} pada Coca mengungguli tiga \textit{baseline} (IVDetect, P2IM, dan mVulPreter) pada seluruh metrik \autocite{cao2024}. Mereka mengakui bahwa eksperimen hanya dilakukan pada data C/C++, sehingga hasilnya belum tentu berlaku untuk bahasa pemrograman lain seperti Java dan Python \autocite{cao2024}. Mereka juga mengakui bahwa \textit{dataset} kerentanan yang ada memiliki masalah kualitas seperti label \textit{noisy} dan duplikasi \autocite{cao2024}.
+
+\subsection{Evaluasi \textit{Explanation} pada Deteksi Kerentanan}
+\label{sec:evaluasi-vuln}
+
+Subbab ini membahas dua studi yang menilai kemampuan \textit{explanation} dalam melokalisasi kerentanan, yakni \textcite{cheng2024} dan \textcite{pintore2025}. Berbeda dengan Subbab~\ref{sec:explainer-vuln}, kedua studi tidak mengusulkan \textit{explainer} baru, melainkan menilai sejauh mana \textit{explanation} sejalan dengan lokasi kerentanan menurut \textit{ground truth}. Metrik yang dipakai, yakni LC dan DA, telah dijelaskan pada Subbab~\ref{sec:metrik-eval}.
+
+\subsubsection{\textit{Beyond Fidelity}}
+
+Tujuan utama \textcite{cheng2024} adalah mengevaluasi performa teknik \textit{explanation} dalam lokalisasi kerentanan secara halus (\textit{fine-grained}), yakni pada tingkat baris kode \autocite{cheng2024}. Studi ini dilatarbelakangi pengamatan bahwa pada beberapa kasus \textit{explainer} memberi skor relevansi tinggi pada \textit{statement} yang tidak berkaitan dengan kerentanan \autocite{cheng2024}. Untuk itu, mereka mengevaluasi sepuluh \textit{explainer}, lima berbasis graf dan lima berbasis urutan (\textit{sequence}), pada tujuh model deteksi \autocite{cheng2024}. Mereka awalnya memakai \textit{fidelity}, namun menemukan bahwa \textit{fidelity} saja tidak memadai, sehingga mengajukan metrik tambahan, yakni LC yang terdiri dari TLC dan FLC \autocite{cheng2024}.
+
+Evaluasi dilakukan pada \textit{dataset} SARD dan Fan \autocite{cheng2024}. Devign dan ReVeal tidak dipakai karena hanya memiliki label di level fungsi, sedangkan D2A tidak dipakai karena menurut Croft dkk. lebih dari dua pertiga sampelnya berlabel tidak akurat \autocite{cheng2024}. Pada SARD, \textit{statement} pemicu kerentanan sudah dilabeli, sedangkan \textit{statement} perbaikannya dilabeli melalui mekanisme otomatis yang mereka buat \autocite{cheng2024}. Pada Fan, baris yang dihapus pada \textit{commit} perbaikan serta baris yang memiliki dependensi data atau kontrol terhadapnya dilabeli sebagai \textit{statement} rentan, sedangkan \textit{statement} pemicu tidak dilabeli \autocite{cheng2024}. Mereka juga mencatat bahwa label pada Fan memiliki ketidakakuratan karena sulitnya menelusuri \textit{statement} terkait kerentanan pada \textit{commit} perbaikan \autocite{cheng2024}. Sebagai pembanding, mereka menggunakan \textit{baseline} \textit{Random} (pemilihan simpul atau token secara acak) dan \textit{Expectation}, yakni batas atas TLC dan FLC \autocite{cheng2024}.
+
+Hasilnya, skor \textit{fidelity} untuk \textit{explainer} yang sama tidak konsisten di antara \textit{dataset} dan model deteksi, sehingga tidak dapat diandalkan untuk membandingkan \textit{explainer} \autocite{cheng2024}. Pada \textit{explainer} berbasis graf, tidak ada yang mencapai TLC yang memuaskan, dan sebagian besar bahkan lebih buruk daripada \textit{Random} \autocite{cheng2024}. Mereka mengakui tiga keterbatasan. Pertama, hasil penilaian berbasis perturbasi sulit ditafsirkan karena prediksi model dapat berubah oleh perturbasi yang tidak berkaitan dengan kerentanan \autocite{cheng2024}. Kedua, penilaian \textit{explainer} berbasis urutan sulit dilakukan karena penjelasannya berupa token, sehingga perlu diaproksimasi ke level baris \autocite{cheng2024}. Ketiga, model deteksi berbasis LLM tidak dicakup \autocite{cheng2024}.
+
+\subsubsection{\textit{Detection Alignment}}
+
+\textcite{pintore2025} berargumen bahwa pendekatan lokalisasi pada deteksi kerentanan sebelumnya mengabaikan adanya korelasi semu dan bias pada data \autocite{pintore2025}. Untuk itu, mereka mengusulkan \textit{Detection Alignment} (DA), yakni metrik yang mengukur kesesuaian antara baris kode yang paling memengaruhi prediksi dengan lokasi kerentanan menurut \textit{ground truth} \autocite{pintore2025}. DA tidak bergantung pada model tertentu, dan mereka menerapkannya pada tiga model deteksi berbasis \textit{transformer} (CodeBERT, LineVul, dan CodeT5-Small), dengan skor relevansi dari \textit{attention}, AttnLRP, dan \textit{integrated gradients} \autocite{pintore2025}.
+
+Setiap model dilatih pada tiga \textit{dataset}, yakni Big-Vul, Devign, dan PrimeVul, sehingga terdapat sembilan model, dan seluruhnya diuji pada data uji Big-Vul \autocite{pintore2025}. \textit{Ground truth}-nya diambil dari kolom \texttt{vul\_func\_with\_fix} pada Big-Vul, yang menandai baris bermasalah pada setiap fungsi rentan \autocite{pintore2025}. Hasilnya, DA secara konsisten rendah meskipun F1 model cukup wajar, yang menunjukkan bahwa prediksi model sebagian besar didorong oleh baris yang tidak rentan \autocite{pintore2025}. Mereka mengakui bahwa masukan model dipotong hingga 510 token sehingga sebagian fungsi tidak terwakili seluruhnya, dan merencanakan penggunaan model yang mampu menangani masukan lebih panjang \autocite{pintore2025}.
+
+\section{Celah Penelitian}
 \label{sec:celah}
+
+Tabel~\ref{tab:studi-terkait} merangkum studi yang telah dibahas pada Subbab~\ref{sec:penelitian-terkait}.
+
+\begin{table}[htbp]
+\centering
+\caption{Ringkasan studi terkait}
+\label{tab:studi-terkait}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{2.3cm}XXXX@{}}
+\toprule
+Studi & Objek yang dinilai & Model deteksi & Data & \textit{Ground truth} \\
+\midrule
+\textcite{chu2024} & \textit{Explainer counterfactual} (CFExplainer) & GNN pada PDG & Big-Vul (C/C++) & \textit{Statement} yang dihapus atau diubah pada \textit{commit} perbaikan \\
+\textcite{cao2024} & \textit{Explainer} \textit{dual-view} (Coca) & GNN (Devign, ReVeal, DeepWuKong) & Lima \textit{dataset} gabungan untuk deteksi; D2A untuk \textit{explanation} (C/C++) & \textit{Vulnerability-contexts} (jalur pemicu) pada D2A \\
+\textcite{cheng2024} & Sepuluh \textit{explainer} yang sudah ada & GNN dan model berbasis urutan & SARD dan Fan (C/C++) & TLC: \textit{statement} pemicu (SARD); FLC: \textit{statement} perbaikan (SARD dan Fan) \\
+\textcite{pintore2025} & Relevansi baris pada model deteksi (DA) & \textit{Transformer} & Big-Vul (uji); Big-Vul, Devign, PrimeVul (latih) & Baris bermasalah pada kolom \texttt{vul\_func\_with\_fix} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Dari studi-studi tersebut, terlihat tiga celah. Pertama, \textit{explainer} berbasis \textit{counterfactual} untuk GNN pada deteksi kerentanan, yakni CFExplainer, hanya dinilai terhadap \textit{statement} yang dihapus atau diubah pada \textit{commit} perbaikan dan terhadap perubahan prediksi model (PN) \autocite{chu2024}. \textcite{cheng2024} membedakan \textit{statement} pemicu kerentanan, yang ada pada kode rentan maupun kode yang sudah diperbaiki, dari \textit{statement} perbaikan, yang berbeda di antara keduanya, dan menemukan bahwa model deteksi cenderung bertumpu pada \textit{statement} perbaikan alih-alih mekanisme pemicu kerentanan \autocite{cheng2024}. Dengan demikian, penilaian terhadap baris perbaikan belum tentu menunjukkan apakah \textit{explanation} mengarah pada jalur yang memicu kerentanan.
+
+Kedua, \textit{ground truth} berbasis jalur pemicu sudah pernah dipakai, tetapi cakupannya terbatas. Coca memakainya pada D2A \autocite{cao2024}, namun \textcite{cheng2024} tidak memakai D2A karena menurut Croft dkk. lebih dari dua pertiga sampelnya berlabel tidak akurat. \textcite{cheng2024} sendiri hanya memiliki label \textit{statement} pemicu pada SARD, sedangkan pada Fan, yang berasal dari proyek nyata, \textit{statement} pemicu tidak dilabeli. Selain itu, Coca menguji \textit{explainer} yang menggabungkan penalaran faktual dan \textit{counterfactual} dengan pembanding berbasis faktual \autocite{cao2024}, dan sepuluh \textit{explainer} yang dievaluasi \textcite{cheng2024} tidak mencakup CFExplainer. Pada studi yang ditelaah, belum terdapat penilaian \textit{counterfactual explainer} terhadap \textit{ground truth} berbasis jalur pada kode C/C++.
+
+Berdasarkan celah tersebut, penelitian ini mengevaluasi \textit{counterfactual explanation} pada GNN untuk deteksi kerentanan kode C/C++ terhadap \textit{taint-path}.

@@ -4,9 +4,9 @@ Adaptasi `Template-Proposal-IF4091-Reguler-Individu-2026-1.docx` ke LaTeX,
 berbasis class `ta-sti.cls` (template STI) yang diubah menjadi `ta-if.cls`.
 
 ## Kompilasi
-Butuh pdflatex dan bibtex (bawaan TeX Live), tanpa biber.
+Butuh pdflatex, biber, dan paket `biblatex-apa` (gaya APA 7).
 
-    latexmk ProposalTA.tex     # pdflatex -> bibtex -> pdflatex x2
+    latexmk ProposalTA.tex     # pdflatex -> biber -> pdflatex x2
 
 ## Yang diisi
 - `ProposalTA.tex`: nama, NIM, dan data pembimbing (`\namamhs`, `\nimmhs`, `\pembimbingI`, `\nippembimbingI`, dst.)

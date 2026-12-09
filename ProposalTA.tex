@@ -14,6 +14,8 @@
 \newcommand{\pembimbingII}{Latifa Dwiyanti, S.T., M.T.}
 \newcommand{\nippembimbingII}{}
 
+\addbibresource{daftar-pustaka.bib}
+
 \begin{document}
 % ==========================================
 % HALAMAN AWAL (FRONTMATTER)
@@ -43,8 +45,7 @@
 % ==========================================
 \clearpage
 \makeatletter\@mainmatterfalse\makeatother
-\renewcommand{\bibname}{DAFTAR PUSTAKA}
-\bibliography{daftar-pustaka}
+\printbibliography[title={DAFTAR PUSTAKA}]
 \makeatletter\@mainmattertrue\makeatother
 
 % ==========================================
