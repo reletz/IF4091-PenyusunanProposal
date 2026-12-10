@@ -4,12 +4,15 @@
 \section{Analisis Masalah}
 \label{sec:analisis-masalah}
 
-\subsection{Kondisi Saat Ini}
+Misalkan detektor GNN memprediksi kode pada Listing~\ref{lst:taint-path} rentan, dan \textit{explainer} menunjuk baris dua (2) sebagai \textit{explanation}-nya. Penilaian terhadap \textit{ground truth} \textit{commit} perbaikan menganggap \textit{explanation} ini benar karena terjadi konkatenasi untuk \textit{query} SQL, dan baris perbaikannya biasanya berbentuk perubahan ke \texttt{PreparedStatement}. Sementara itu, penilaian terhadap \textit{ground truth taint-path} justru menganggap \textit{explanation} tidak lengkap, karena tidak mencakup seluruh aliran dari \textit{source} ke \textit{sink}. Baris dua hanyalah propagasinya, yang jika tidak diteruskan ke \textit{sink} (baris tiga (3)), tidak menimbulkan kerentanan. Contoh ini memperlihatkan bahwa \textit{explanation} yang hanya menunjuk satu baris propagasi dapat dinilai benar sempurna terhadap baris perbaikan, padahal hanya mencakup sebagian dari jalur pemicunya.
 
-\subsection{Kondisi yang Diharapkan}
+CFExplainer \autocite{chu2024} merupakan \textit{counterfactual explainer} untuk GNN pada deteksi kerentanan (Subbab~\ref{sec:explainer-vuln}). \textit{Ground truth}-nya dibentuk dari \textit{statement} yang dihapus atau diubah pada \textit{commit} perbaikan dalam \textit{dataset} Big-Vul. \textit{Explanation} dinilai dengan \textit{accuracy}, \textit{precision}, \textit{recall}, dan F1 terhadap \textit{ground truth} tersebut, serta dengan PN. Namun, \textcite{cheng2024} menemukan bahwa model deteksi cenderung bertumpu pada \textit{statement} perbaikan alih-alih mekanisme pemicu kerentanan. Dengan demikian, penilaian terhadap \textit{ground truth} berbasis \textit{commit} perbaikan berpotensi menghasilkan skor yang lebih tinggi daripada terhadap \textit{statement} pemicu, karena model deteksi dan \textit{ground truth} sama-sama bersumber dari perbedaan (\textit{diff}) antara kode rentan dan kode perbaikan.
 
-\subsection{Celah}
-\label{sec:celah-analisis}
+Kondisi yang diharapkan pada tugas akhir ini adalah \textit{explanation} dinilai terhadap \textit{ground truth} yang mencerminkan mekanisme pemicu kerentanan. Pada kerentanan aliran data, mekanisme tersebut adalah \textit{taint-path} (Subbab~\ref{sec:ground-truth}). Evaluasi \textit{explanation} nantinya juga memakai metrik yang sudah dipakai pada studi evaluasi \textit{explanation}, seperti \textit{fidelity}, \textit{sparsity}, LC, dan DA (Subbab~\ref{sec:metrik-eval}).
+
+Terdapat tiga celah antara kondisi saat ini dan kondisi yang diharapkan. Pertama, \textit{ground truth} yang dipakai untuk menilai CFExplainer adalah \textit{statement} perbaikan, bukan \textit{taint-path}. Kedua, metrik yang dipakai terbatas pada metrik klasifikasi dan PN, tanpa metrik evaluasi \textit{explanation} yang dipakai pada studi lain, seperti \textit{fidelity} dan LC. Ketiga, seluruh studi yang ditelaah menggunakan data C/C++, sehingga belum diketahui bagaimana penilaian tersebut berlaku pada kode Java.
+
+Penelitian ini membangun alur deteksi kerentanan berbasis GNN yang dilengkapi \textit{counterfactual explainer}, dengan fokus pada evaluasi \textit{explanation} yang dihasilkan.
 
 \section{Gambaran Umum Solusi}
 \label{sec:gambaran-solusi}
@@ -17,23 +20,55 @@
 \subsection{Alternatif Solusi dan Pemilihan}
 \label{sec:alternatif}
 
-\subsection{Dataset dan Lingkup}
-\label{sec:dataset}
+Solusi disusun dari empat keputusan, yang masing-masing memiliki alternatif pada literatur (Tabel~\ref{tab:alternatif}).
 
-\subsection{Komponen Solusi}
-\label{sec:komponen-solusi}
+\begin{table}[htbp]
+\centering
+\caption{Alternatif dan pilihan solusi}
+\label{tab:alternatif}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{2.3cm}XX@{}}
+\toprule
+Keputusan & Alternatif & Pilihan dan alasan \\
+\midrule
+Sumber \textit{ground truth} & \textit{Statement} yang dihapus atau diubah pada \textit{commit} perbaikan \autocite{chu2024}; \textit{vulnerability-contexts} pada jalur pemicu \autocite{cao2024} & \textit{Taint-path}, karena mencerminkan jalur pemicu pada kerentanan aliran data (Subbab~\ref{sec:ground-truth}) \\
+Jenis \textit{explainer} & \textit{Factual}, misalnya GNNExplainer dan SubgraphX \autocite{chu2024};  \textit{counterfactual} (CFExplainer) \autocite{chu2024}; \textit{dual-view} \autocite{cao2024}; & \textit{Counterfactual}, dengan mengadopsi CFExplainer yang menunjukkan sisi yang bila dihapus membalik prediksi model \autocite{chu2024} \\
+Tingkat pencocokan & Level baris; level sisi & Level baris, sesuai kerangka dari \textcite{chu2024}, dengan level sisi sebagai alternatif.
+\\
+Bahasa dan \textit{dataset} & C/C++ (Big-Vul \autocite{chu2024}); Java & Java; \textit{dataset} --- % TODO: ddatasetnya dairmana
+\\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\subsubsection{Konstruksi Graf Kode}
+\subsection{Alur dan Komponen}
+\label{sec:alur-komponen}
 
-\subsubsection{Ekstraksi \textit{Taint-Path} sebagai \textit{Ground Truth}}
-\label{sec:ekstraksi-taint}
+Gambar~\ref{fig:alur-solusi} menunjukkan alur solusi yang terdiri dari empat komponen.
 
-\subsubsection{Detektor GNN \textit{Baseline}}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{images/alur-solusi.pdf}
+\caption{Alur solusi (angka menunjukkan nomor komponen)}
+\label{fig:alur-solusi}
+\end{figure}
 
-\subsubsection{Detektor GNN \textit{Explainable}}
-\label{sec:model-explainable}
+Komponen-komponen tersebut adalah sebagai berikut.
+\begin{enumerate}
+  \item \textbf{Konstruksi graf kode.} Setiap potongan kode Java diurai menjadi PDG, dengan \textit{statement} sebagai simpul serta dependensi \textit{control-flow} dan \textit{data-flow} sebagai sisi (Subbab~\ref{sec:repr-graf}).
+  \item \textbf{Ekstraksi \textit{taint-path}.} Untuk setiap sampel rentan, ditentukan pasangan \textit{source} dan \textit{sink}, lalu lintasan aliran data di antara keduanya diambil sebagai \textit{ground truth}. % TODO: GIMANA CARA NYELEKSI SOURCE DAN SINK
+  \item \textbf{Detektor GNN dan CFExplainer.} GNN dilatih untuk mengklasifikasikan potongan kode sebagai rentan atau tidak. CFExplainer dipasang pada model yang sudah terlatih tanpa mengubah parameternya, dan menghasilkan sisi perturbasi sebagai \textit{explanation} untuk sampel uji yang terdeteksi rentan dengan benar \autocite{chu2024}. Dengan demikian, performa deteksi model tidak dipengaruhi oleh \textit{explainer}. Detail CFExplainer ditunjukkan pada Gambar~\ref{fig:cfexplainer}.
+  \item \textbf{Evaluasi.} Sisi pada \textit{explanation} dipetakan ke baris kode, dibandingkan dengan \textit{taint-path}, dan dinilai dengan metrik pada Subbab~\ref{sec:metrik-eval}. % TODO: milih metrik
+\end{enumerate}
 
-\subsection{Rencana Evaluasi}
-\label{sec:rencana-evaluasi}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{images/cfexplainer.pdf}
+\caption{Detail CFExplainer (diadaptasi dari \textcite{chu2024})}
+\label{fig:cfexplainer}
+\end{figure}
 
 \subsection{Kakas}
+\label{sec:kakas}
+
+Pembentukan graf kode menggunakan Joern, yang juga dipakai CFExplainer untuk membentuk PDG \autocite{chu2024}. Model deteksi dan \textit{explainer} diimplementasikan dengan pustaka GNN. % TODO: GNN nya apa aja, belum tahu

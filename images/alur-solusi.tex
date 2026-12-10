@@ -1,0 +1,44 @@
+\documentclass[border=3pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{tgtermes}
+\usepackage[indonesian]{babel}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
+\begin{document}
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw=black!75, fill=black!4, rounded corners=2pt, minimum width=3.0cm, minimum height=1.1cm, align=center, thick},
+  gt/.style={box, fill=black!12},
+  arr/.style={-{Stealth[length=2.6mm,width=2mm]}, thick, black!80},
+  darr/.style={{Stealth[length=2.6mm,width=2mm]}-{Stealth[length=2.6mm,width=2mm]}, thick, black!80},
+  lab/.style={font=\scriptsize\itshape, fill=white, inner sep=1.5pt},
+  num/.style={circle, draw=black!75, fill=white, inner sep=1pt, minimum size=4.4mm, font=\scriptsize\bfseries}
+]
+% baris atas
+\node[box] (kode) {Kode Java};
+\node[box, right=0.9cm of kode] (graf) {Graf kode\\(PDG)};
+\node[box, right=0.9cm of graf] (det) {Detektor GNN};
+\node[box, right=0.9cm of det] (pred) {Prediksi\\rentan/aman};
+% CFExplainer di bawah graf dan detektor
+\node[box, below=1.6cm of $(graf)!0.5!(det)$, minimum width=6.9cm] (cf) {CFExplainer};
+\node[box] (exp) at (pred |- cf) {\textit{Explanation}\\(sisi perturbasi)};
+% baris bawah
+\node[gt] (tp) at ($(det)+(0,-3.9)$) {\textit{Taint-path}\\(\textit{ground truth})};
+\node[box] (ev) at ($(pred)+(0,-3.9)$) {Evaluasi};
+
+\draw[arr] (kode) -- (graf);
+\draw[arr] (graf) -- (det);
+\draw[arr] (det) -- (pred);
+\draw[arr] (graf.south) -- (graf.south |- cf.north) node[midway, right=2pt, lab] {graf masukan};
+\draw[darr] (det.south) -- (det.south |- cf.north) node[midway, right=2pt, lab] {kueri prediksi};
+\draw[arr] (cf.east) -- (exp.west);
+\draw[arr] (exp.south) -- (ev.north);
+\draw[arr] (tp.east) -- (ev.west);
+
+\node[num] at (graf.north west) {1};
+\node[num] at (tp.north west) {2};
+\node[num] at (det.north west) {3};
+\node[num] at (cf.north west) {3};
+\node[num] at (ev.north west) {4};
+\end{tikzpicture}
+\end{document}

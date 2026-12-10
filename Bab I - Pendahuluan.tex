@@ -7,18 +7,50 @@
 \section{Rumusan Masalah}
 \label{sec:rumusan-masalah}
 
-Rumusan masalah pada tugas akhir ini adalah sebagai berikut.
+Model \textit{graph neural network} (GNN) untuk deteksi kerentanan bersifat \textit{black-box}, sehingga diperlukan \textit{explainer} untuk menunjukkan bagian kode yang mendasari prediksinya \autocite{chu2024}. Namun, \textit{counterfactual explainer} seperti CFExplainer dinilai dengan metrik klasifikasi (\textit{accuracy}, \textit{precision}, \textit{recall}, dan F1) terhadap \textit{statement} yang dihapus atau diubah pada \textit{commit} perbaikan, serta dengan PN, tanpa metrik evaluasi \textit{explanation} lain seperti \textit{fidelity} atau \textit{sparsity} \autocite{chu2024}. \textcite{cheng2024} menemukan bahwa model deteksi cenderung bertumpu pada \textit{statement} perbaikan alih-alih mekanisme pemicu kerentanan, sehingga penilaian tersebut belum tentu menunjukkan bahwa \textit{explanation} mengarah pada jalur pemicu kerentanan.
+
+Pada kerentanan aliran data, jalur pemicu tersebut dapat dinyatakan sebagai \textit{taint-path} (Subbab~\ref{sec:taint-style-vuln}). Pada studi yang ditelaah (Subbab~\ref{sec:celah}), \textit{counterfactual explainer} belum dinilai terhadap \textit{ground truth} berbasis jalur ini maupun dengan metrik evaluasi \textit{explanation} yang sudah ada, dan seluruh studi tersebut menggunakan data C/C++, sehingga belum diketahui kesesuaiannya pada kode Java. Penelitian ini mengusulkan pembangunan GNN untuk deteksi kerentanan kode Java yang dilengkapi \textit{counterfactual explainer}, lalu menilai kesesuaian \textit{explanation} tersebut terhadap \textit{taint-path}.
+
+Berdasarkan hal tersebut, rumusan masalah pada tugas akhir ini adalah sebagai berikut.
 \begin{enumerate}
-  \item Bagaimana membangun \textit{graph neural network} untuk deteksi kerentanan kode C/C++ yang dilengkapi \textit{counterfactual explanation}?
-  \item Bagaimana kesesuaian \textit{explanation} yang dihasilkan dengan \textit{taint-path} sebagai \textit{ground truth}?
+  \item Bagaimana membangun \textit{graph neural network} untuk deteksi kerentanan kode Java yang dilengkapi \textit{counterfactual explainer}?
+  \item Bagaimana kesesuaian \textit{explanation} dengan \textit{taint-path} sebagai \textit{ground truth}?
   \item Bagaimana kualitas \textit{explanation} dari model yang dibangun jika dinilai dengan metrik evaluasi yang sudah ada?
 \end{enumerate}
 
 \section{Tujuan dan Ukuran Keberhasilan Pencapaian}
 \label{sec:tujuan}
 
+Tujuan utama tugas akhir ini adalah mengevaluasi kesesuaian \textit{counterfactual explanation} dari GNN untuk deteksi kerentanan kode Java terhadap \textit{taint-path} sebagai \textit{ground truth}.
+
+Untuk mencapai tujuan tersebut, tugas akhir ini akan melaksanakan hal-hal berikut.
+\begin{enumerate}
+  \item Membangun \textit{graph neural network} untuk deteksi kerentanan kode Java yang dilengkapi \textit{counterfactual explainer}.
+  \item Mengukur kesesuaian \textit{explanation} yang dihasilkan terhadap \textit{taint-path} sebagai \textit{ground truth}.
+  \item Menilai kualitas \textit{explanation} dari model yang dibangun menggunakan metrik evaluasi yang sudah ada.
+\end{enumerate}
+
+% ukuran keberhasilannya mazz
+
 \section{Batasan Masalah}
 \label{sec:batasan}
 
+Batasan kajian pada tugas akhir ini adalah sebagai berikut.
+\begin{enumerate}
+  \item Jenis kerentanan yang dikaji adalah kerentanan aliran data (\textit{taint-style vulnerability}) pada kode Java.
+  \item \textit{Explainer} yang dikaji adalah \textit{counterfactual explainer} untuk GNN, dengan \textit{explanation} berupa subgraf dari graf kode.
+  \item \textit{Ground truth} yang digunakan adalah \textit{taint-path}.
+  \item Evaluasi \textit{explanation} menggunakan metrik yang sudah ada pada literatur, tanpa mengusulkan metrik baru.
+\end{enumerate}
+
 \section{Metodologi}
 \label{sec:metodologi}
+
+Tugas akhir ini menggunakan metodologi eksperimen kuantitatif yang terdiri dari lima tahap berikut.
+\begin{enumerate}
+  \item Memilih \textit{dataset} kerentanan Java, mengubah setiap \textit{snippet} kode menjadi graf kode, dan membentuk \textit{taint-path} sebagai \textit{ground truth}. % TODO: pls fix in bahasa cugss
+  \item Membangun dan melatih GNN untuk mendeteksi kerentanan, lalu mengukur performa deteksinya pada data uji.
+  \item Mengimplementasikan \textit{counterfactual explainer} pada model deteksi tersebut dan menghasilkan \textit{explanation} untuk sampel uji yang diprediksi rentan.
+  \item Mengukur kesesuaian \textit{explanation} terhadap \textit{taint-path}, serta menilai kualitasnya dengan metrik evaluasi yang sudah ada. % TODO: milih metriknya
+  \item Menganalisis hasil evaluasi untuk menjawab rumusan masalah dan menyimpulkan ketercapaian tujuan.
+\end{enumerate}
